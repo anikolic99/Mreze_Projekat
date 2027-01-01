@@ -300,7 +300,39 @@ namespace Server
             }
         }
 
-        private void ReceiveUdp() { }
+        private void ReceiveUdp()
+        {
+            byte[] buffer = new byte[4096];
+            EndPoint udaljenaAdresa = new IPEndPoint(IPAddress.Any, 0);
+
+            try
+            {
+                int brojBajtova = _udpSocket.ReceiveFrom(
+                    buffer, ref udaljenaAdresa);
+
+                byte[] podaci = new byte[brojBajtova];
+                Array.Copy(buffer, podaci, brojBajtova);
+
+                Sto primljeniSto = (Sto)Serijalizacija.Deserijalizuj(podaci);
+
+                Sto postojeciSto = _stolovi.Find(
+                    s => s.BrojStola == primljeniSto.BrojStola);
+
+                if (postojeciSto != null)
+                    postojeciSto.Status = primljeniSto.Status;
+
+                Log("Primljena UDP promena stanja stola");
+            }
+            catch (SocketException ex)
+            {
+                if (ex.SocketErrorCode != SocketError.WouldBlock)
+                    Log("UDP greska: " + ex.Message);
+            }
+            catch (Exception ex)
+            {
+                Log("Greska pri obradi UDP poruke: " + ex.Message);
+            }
+        }
 
         private void Log(string poruka)
         {
