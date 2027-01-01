@@ -26,5 +26,8 @@ namespace Server
         {
             InitializeComponent();
         }
+
+        private void StartBtn_Click(object sender, RoutedEventArgs e) { }
+        private void StopBtn_Click(object sender, RoutedEventArgs e) { }
     }
 }

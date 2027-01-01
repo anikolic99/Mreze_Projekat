@@ -1,4 +1,5 @@
 <Solution>
-  <Project Path="Client/Client.csproj" />
-  <Project Path="Server/Server.csproj" />
+  <Project Path="Client/Client.csproj" Id="7b3b7f35-da28-45f3-8021-7d41b58ed8da" />
+  <Project Path="Deljeni/Deljeni.csproj" Id="ef609927-378a-4439-9a6e-f7d599687ea6" />
+  <Project Path="Server/Server.csproj" Id="a5aceed2-d4d2-4942-bb0c-56c22b49f3a2" />
 </Solution>

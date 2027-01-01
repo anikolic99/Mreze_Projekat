@@ -6,7 +6,105 @@
         xmlns:local="clr-namespace:Server"
         mc:Ignorable="d"
         Title="Server" Height="450" Width="800">
-    <Grid>
-        
+    
+    <Grid Margin="15">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0"
+                   Text="Serverska aplikacija"
+                   FontSize="22"
+                   FontWeight="Bold"
+                   Margin="0,0,0,15"/>
+
+        <GroupBox Grid.Row="1"
+                  Header="Podešavanje portova"
+                  Padding="10"
+                  Margin="0,0,0,10">
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0"
+                           Text="TCP port:"
+                           VerticalAlignment="Center"
+                           Margin="0,0,8,0"/>
+
+                <TextBox x:Name="PortBox"
+                         Grid.Column="1"
+                         Text="50001"
+                         Margin="0,0,15,0"
+                         VerticalContentAlignment="Center"/>
+
+                <TextBlock Grid.Column="2"
+                           Text="UDP port:"
+                           VerticalAlignment="Center"
+                           Margin="0,0,8,0"/>
+
+                <TextBox x:Name="UdpPortBox"
+                         Grid.Column="3"
+                         Text="50002"
+                         VerticalContentAlignment="Center"/>
+            </Grid>
+        </GroupBox>
+
+        <StackPanel Grid.Row="2"
+                    Orientation="Horizontal"
+                    Margin="0,0,0,10">
+
+            <Button x:Name="StartBtn"
+                    Content="Pokreni server"
+                    Width="130"
+                    Height="32"
+                    Margin="0,0,10,0"
+                    Click="StartBtn_Click"/>
+
+            <Button x:Name="StopBtn"
+                    Content="Zaustavi server"
+                    Width="130"
+                    Height="32"
+                    IsEnabled="False"
+                    Click="StopBtn_Click"/>
+        </StackPanel>
+
+        <GroupBox Grid.Row="3"
+                  Header="Status i aktivnosti"
+                  Padding="10">
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0"
+                           Margin="0,0,0,10"
+                           FontWeight="Bold">
+
+                    <Run Text="Status: "/>
+                    <Run x:Name="StatusText"
+                         Text="Zaustavljen"/>
+                </TextBlock>
+
+                <TextBox x:Name="LogBox"
+                         Grid.Row="1"
+                         IsReadOnly="True"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Auto"
+                         HorizontalScrollBarVisibility="Auto"/>
+            </Grid>
+        </GroupBox>
+
     </Grid>
+    
 </Window>
