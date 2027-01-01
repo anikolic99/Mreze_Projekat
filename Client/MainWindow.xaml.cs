@@ -30,6 +30,8 @@ namespace Client
         private CancellationTokenSource _cts;
         private Task _receiveTask;
 
+        private Sto _trenutniSto;
+
         public MainWindow()
         {
             InitializeComponent();
@@ -121,9 +123,27 @@ namespace Client
             }
         }
 
-        private void LoginBtn_Click(object sender, RoutedEventArgs e) { }
+        private void LoginBtn_Click(object sender, RoutedEventArgs e)
+        {
+            int brojStola;
+            int brojGostiju;
+
+            if (!int.TryParse(TableBox.Text, out brojStola) ||
+                !int.TryParse(GuestsBox.Text, out brojGostiju))
+            {
+                MessageBox.Show("Unesite ispravne podatke o stolu!");
+                return;
+            }
+
+            _trenutniSto = new Sto(brojStola, brojGostiju);
+
+            SendObject(_trenutniSto);
+        }
+
         private void OrderBtn_Click(object sender, RoutedEventArgs e) { }
         private void BillBtn_Click(object sender, RoutedEventArgs e) { }
+
+        private void SendObject(object objekat) { }
 
         private void ReceiveLoop(CancellationToken token) { }
 
