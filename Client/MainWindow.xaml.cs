@@ -209,7 +209,71 @@ namespace Client
             }
         }
 
-        private void ReceiveLoop(CancellationToken token) { }
+        private void ReceiveLoop(CancellationToken token)
+        {
+            byte[] buffer = new byte[4096];
+
+            while (!token.IsCancellationRequested)
+            {
+                Socket socket = _tcpSocket;
+
+                if (socket == null)
+                    break;
+
+                List<Socket> checkRead = new List<Socket>();
+                List<Socket> checkError = new List<Socket>();
+
+                checkRead.Add(socket);
+                checkError.Add(socket);
+
+                try
+                {
+                    Socket.Select(checkRead, null, checkError, 1000000);
+
+                    if (checkError.Contains(socket))
+                    {
+                        Log("Greska na TCP uticnici!");
+                        break;
+                    }
+
+                    if (checkRead.Contains(socket))
+                    {
+                        int brojBajtova = socket.Receive(buffer);
+
+                        if (brojBajtova == 0)
+                            break;
+
+                        byte[] podaci = new byte[brojBajtova];
+                        Array.Copy(buffer, podaci, brojBajtova);
+
+                        object objekat = Serijalizacija.Deserijalizuj(podaci);
+
+                        ObradiPoruku(objekat);
+                    }
+                }
+                catch (SocketException ex)
+                {
+                    if (ex.SocketErrorCode != SocketError.WouldBlock)
+                    {
+                        Log("Greska na socketu: " + ex.Message);
+                        break;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Log("Greska pri prijemu: " + ex.Message);
+                    break;
+                }
+            }
+
+            Dispatcher.Invoke(() =>
+            {
+                if (_tcpSocket != null)
+                    Disconnect();
+            });
+        }
+
+        private void ObradiPoruku(object objekat) { }
 
         private void Log(string poruka)
         {
