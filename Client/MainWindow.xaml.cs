@@ -335,5 +335,12 @@ namespace Client
                 LogBox.ScrollToEnd();
             });
         }
+
+        protected override void OnClosed(EventArgs e)
+        {
+            Disconnect();
+            base.OnClosed(e);
+        }
+
     }
 }
