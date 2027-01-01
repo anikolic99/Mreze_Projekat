@@ -32,6 +32,14 @@ namespace Server
         private CancellationTokenSource _cts;
         private Task _serverTask;
 
+        private readonly List<Porudzbina> _aktivnePorudzbine =
+            new List<Porudzbina>();
+        private readonly List<Osoblje> _osoblje =
+            new List<Osoblje>();
+
+        private readonly List<Sto> _stolovi = new List<Sto>();
+        private Sto _trenutniSto;
+
         public MainWindow()
         {
             InitializeComponent();
@@ -213,7 +221,52 @@ namespace Server
             }
         }
 
-        private void ObradiPoruku(Socket client, object objekat) { }
+        private void ObradiPoruku(Socket client, object objekat)
+        {
+            if (objekat is Sto)
+            {
+                Sto sto = (Sto)objekat;
+
+                _trenutniSto = sto;
+                _stolovi.Add(sto);
+
+                _osoblje.Add(new Osoblje("Konobar", "Zauzet"));
+
+                SendObject(client, "PRIJAVA_OK");
+
+                Log("Prijavljen sto broj " + sto.BrojStola);
+            }
+            else if (objekat is Porudzbina)
+            {
+                Porudzbina porudzbina = (Porudzbina)objekat;
+
+                if (_trenutniSto == null)
+                    return;
+
+                _trenutniSto.ListaPorudzbina.Add(porudzbina);
+                _aktivnePorudzbine.Add(porudzbina);
+
+                SendObject(client, "PORUDZBINA_OK");
+
+                Log("Primljena porudžbina: " + porudzbina.NazivArtikla);
+            }
+            else if (objekat is string && (string)objekat == "RACUN")
+            {
+                double racun = 0;
+
+                if (_trenutniSto != null)
+                {
+                    foreach (Porudzbina p in _trenutniSto.ListaPorudzbina)
+                        racun += p.Cena;
+                }
+
+                SendObject(client, racun);
+
+                Log("Poslat račun: " + racun);
+            }
+        }
+
+        private void SendObject(Socket client, object objekat) { }
 
         private void ReceiveUdp() { }
 
