@@ -178,7 +178,42 @@ namespace Server
             }
         }
 
-        private void ReceiveFromClient(Socket client) { }
+        private void ReceiveFromClient(Socket client)
+        {
+            byte[] buffer = new byte[4096];
+
+            try
+            {
+                int brojBajtova = client.Receive(buffer);
+
+                if (brojBajtova == 0)
+                {
+                    RemoveClient(client);
+                    return;
+                }
+
+                byte[] podaci = new byte[brojBajtova];
+                Array.Copy(buffer, podaci, brojBajtova);
+
+                object objekat = Serijalizacija.Deserijalizuj(podaci);
+
+                ObradiPoruku(client, objekat);
+            }
+            catch (SocketException ex)
+            {
+                if (ex.SocketErrorCode != SocketError.WouldBlock)
+                {
+                    Log("Greska pri prijemu: " + ex.Message);
+                    RemoveClient(client);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log("Greska pri obradi poruke: " + ex.Message);
+            }
+        }
+
+        private void ObradiPoruku(Socket client, object objekat) { }
 
         private void ReceiveUdp() { }
 
@@ -211,6 +246,16 @@ namespace Server
             {
                 MessageBox.Show("Greska pri zatvaranju socketa: " + ex.Message);
             }
+        }
+
+        private void RemoveClient(Socket client)
+        {
+            if (client == _tcpClient)
+                _tcpClient = null;
+
+            SafeClose(client);
+
+            Log("Klijent je diskonektovan");
         }
 
     }
