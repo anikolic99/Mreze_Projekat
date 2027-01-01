@@ -26,5 +26,11 @@ namespace Client
         {
             InitializeComponent();
         }
+
+        private void ConnectBtn_Click(object sender, RoutedEventArgs e) { }
+        private void DisconnectBtn_Click(object sender, RoutedEventArgs e) { }
+        private void LoginBtn_Click(object sender, RoutedEventArgs e) { }
+        private void OrderBtn_Click(object sender, RoutedEventArgs e) { }
+        private void BillBtn_Click(object sender, RoutedEventArgs e) { }
     }
 }

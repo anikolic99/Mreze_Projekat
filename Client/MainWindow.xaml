@@ -5,8 +5,269 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Client"
         mc:Ignorable="d"
-        Title="Client" Height="450" Width="800">
-    <Grid>
-        
+        Title="Client" Height="620" Width="820" ResizeMode="NoResize">
+
+    <Grid Margin="15">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0"
+                   Text="Klijentska aplikacija - Konobar"
+                   FontSize="22"
+                   FontWeight="Bold"
+                   Margin="0,0,0,15"/>
+
+
+        <GroupBox Grid.Row="1"
+                  Header="Povezivanje sa serverom"
+                  Padding="10"
+                  Margin="0,0,0,10">
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0"
+                               Text="IP adresa:"
+                               VerticalAlignment="Center"
+                               Margin="0,0,8,0"/>
+
+                    <TextBox x:Name="HostBox"
+                             Grid.Column="1"
+                             Text="127.0.0.1"
+                             Margin="0,0,15,0"
+                             VerticalContentAlignment="Center"/>
+
+                    <TextBlock Grid.Column="2"
+                               Text="TCP port:"
+                               VerticalAlignment="Center"
+                               Margin="0,0,8,0"/>
+
+                    <TextBox x:Name="PortBox"
+                             Grid.Column="3"
+                             Text="50001"
+                             VerticalContentAlignment="Center"/>
+                </Grid>
+
+                <Grid Grid.Row="1"
+                      Margin="0,10,0,0">
+
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0"
+                               Text="UDP port:"
+                               VerticalAlignment="Center"
+                               Margin="0,0,8,0"/>
+
+                    <TextBox x:Name="UdpPortBox"
+                             Grid.Column="1"
+                             Text="50002"
+                             Margin="0,0,15,0"
+                             VerticalContentAlignment="Center"/>
+                </Grid>
+
+                <StackPanel Grid.Row="2"
+                            Orientation="Horizontal"
+                            Margin="0,10,0,0">
+
+                    <Button x:Name="ConnectBtn"
+                            Content="Povezi se"
+                            Width="110"
+                            Height="30"
+                            Margin="0,0,10,0"
+                            Click="ConnectBtn_Click"/>
+
+                    <Button x:Name="DisconnectBtn"
+                            Content="Prekini vezu"
+                            Width="110"
+                            Height="30"
+                            IsEnabled="False"
+                            Click="DisconnectBtn_Click"/>
+
+                    <TextBlock Margin="15,0,0,0"
+                               VerticalAlignment="Center"
+                               FontWeight="Bold">
+
+                        <Run Text="Status: "/>
+                        <Run x:Name="StatusText"
+                             Text="Diskonektovan"/>
+                    </TextBlock>
+                </StackPanel>
+            </Grid>
+        </GroupBox>
+
+        <GroupBox Grid.Row="2"
+                  Header="Prijava stola"
+                  Padding="10"
+                  Margin="0,0,0,10">
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0"
+                           Text="Broj stola:"
+                           VerticalAlignment="Center"
+                           Margin="0,0,8,0"/>
+
+                <TextBox x:Name="TableBox"
+                         Grid.Column="1"
+                         Margin="0,0,15,0"
+                         VerticalContentAlignment="Center"/>
+
+                <TextBlock Grid.Column="2"
+                           Text="Broj gostiju:"
+                           VerticalAlignment="Center"
+                           Margin="0,0,8,0"/>
+
+                <TextBox x:Name="GuestsBox"
+                         Grid.Column="3"
+                         Margin="0,0,15,0"
+                         VerticalContentAlignment="Center"/>
+
+                <Button x:Name="LoginBtn"
+                        Grid.Column="4"
+                        Content="Prijavi sto"
+                        Width="100"
+                        Height="30"
+                        Click="LoginBtn_Click"/>
+            </Grid>
+        </GroupBox>
+
+        <GroupBox Grid.Row="3"
+                  Header="Unos porudzbine"
+                  Padding="10"
+                  Margin="0,0,0,10">
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="130"/>
+                        <ColumnDefinition Width="100"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0"
+                                Margin="0,0,10,0">
+
+                        <TextBlock Text="Naziv artikla"
+                                   Margin="0,0,0,5"/>
+
+                        <TextBox x:Name="ItemBox"
+                                 Height="28"
+                                 VerticalContentAlignment="Center"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1"
+                                Margin="0,0,10,0">
+
+                        <TextBlock Text="Kategorija"
+                                   Margin="0,0,0,5"/>
+
+                        <ComboBox x:Name="CategoryBox"
+                                  Height="28"
+                                  SelectedIndex="0">
+                            <ComboBoxItem Content="Hrana"/>
+                            <ComboBoxItem Content="Pice"/>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2">
+
+                        <TextBlock Text="Cena"
+                                   Margin="0,0,0,5"/>
+
+                        <TextBox x:Name="PriceBox"
+                                 Height="28"
+                                 VerticalContentAlignment="Center"/>
+                    </StackPanel>
+                </Grid>
+
+                <Button x:Name="OrderBtn"
+                        Grid.Row="1"
+                        Content="Posalji porudzbinu"
+                        Width="160"
+                        Height="30"
+                        HorizontalAlignment="Left"
+                        Margin="0,10,0,0"
+                        Click="OrderBtn_Click"/>
+            </Grid>
+        </GroupBox>
+
+
+        <GroupBox Grid.Row="4"
+                  Header="Racun i komunikacija"
+                  Padding="10">
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0"
+                            Orientation="Horizontal"
+                            Margin="0,0,0,10">
+
+                    <Button x:Name="BillBtn"
+                            Content="Zatrazi racun"
+                            Width="120"
+                            Height="30"
+                            Margin="0,0,15,0"
+                            Click="BillBtn_Click"/>
+
+                    <TextBlock Text="Ukupan iznos:"
+                               VerticalAlignment="Center"
+                               FontWeight="Bold"
+                               Margin="0,0,8,0"/>
+
+                    <TextBlock x:Name="BillText"
+                               Text="0.00"
+                               VerticalAlignment="Center"
+                               FontWeight="Bold"/>
+                </StackPanel>
+
+                <TextBox x:Name="LogBox"
+                         Grid.Row="1"
+                         IsReadOnly="True"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Auto"
+                         HorizontalScrollBarVisibility="Auto"/>
+            </Grid>
+        </GroupBox>
+
     </Grid>
+    
+    
 </Window>
