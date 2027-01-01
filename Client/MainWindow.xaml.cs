@@ -156,9 +156,11 @@ namespace Client
                 return;
             }
 
+            string kategorija = ((ComboBoxItem)CategoryBox.SelectedItem).Content.ToString();
+
             Porudzbina porudzbina = new Porudzbina(
                 ItemBox.Text,
-                CategoryBox.Text,
+                kategorija,
                 cena);
 
             SendObject(porudzbina);
