@@ -1,7 +1,11 @@
-﻿using System;
+﻿using Deljeni;
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
+using System.Net.Sockets;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -13,8 +17,6 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 
-using Deljeni;
-
 namespace Client
 {
     /// <summary>
@@ -22,15 +24,78 @@ namespace Client
     /// </summary>
     public partial class MainWindow : Window
     {
+        private Socket _tcpSocket;
+        private Socket _udpSocket;
+
+        private CancellationTokenSource _cts;
+        private Task _receiveTask;
+
         public MainWindow()
         {
             InitializeComponent();
         }
 
-        private void ConnectBtn_Click(object sender, RoutedEventArgs e) { }
+        private void ConnectBtn_Click(object sender, RoutedEventArgs e)
+        {
+            IPAddress ip;
+            int tcpPort;
+            int udpPort;
+
+            if (!IPAddress.TryParse(HostBox.Text, out ip) ||
+                !int.TryParse(PortBox.Text, out tcpPort) ||
+                !int.TryParse(UdpPortBox.Text, out udpPort))
+            {
+                MessageBox.Show("Neispravni podaci za povezivanje.");
+                return;
+            }
+
+            try
+            {
+                _tcpSocket = new Socket(
+                    AddressFamily.InterNetwork,
+                    SocketType.Stream,
+                    ProtocolType.Tcp);
+
+                _tcpSocket.Connect(new IPEndPoint(ip, tcpPort));
+                _tcpSocket.Blocking = false;
+
+                _udpSocket = new Socket(
+                    AddressFamily.InterNetwork,
+                    SocketType.Dgram,
+                    ProtocolType.Udp);
+
+                _cts = new CancellationTokenSource();
+                _receiveTask = Task.Run(() => ReceiveLoop(_cts.Token));
+
+                ConnectBtn.IsEnabled = false;
+                DisconnectBtn.IsEnabled = true;
+
+                StatusText.Text = "Povezan";
+
+                Log("Uspesno povezivanje sa serverom");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Greska pri povezivanju: " + ex.Message);
+            }
+        }
         private void DisconnectBtn_Click(object sender, RoutedEventArgs e) { }
         private void LoginBtn_Click(object sender, RoutedEventArgs e) { }
         private void OrderBtn_Click(object sender, RoutedEventArgs e) { }
         private void BillBtn_Click(object sender, RoutedEventArgs e) { }
+
+        private void ReceiveLoop(CancellationToken token) { }
+
+        private void Log(string poruka)
+        {
+            Dispatcher.Invoke(() =>
+            {
+                LogBox.AppendText(
+                    "[" + DateTime.Now.ToString("HH:mm:ss") + "] " +
+                    poruka + Environment.NewLine);
+
+                LogBox.ScrollToEnd();
+            });
+        }
     }
 }
