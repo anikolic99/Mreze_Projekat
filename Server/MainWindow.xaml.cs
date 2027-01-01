@@ -1,7 +1,11 @@
-﻿using System;
+﻿using Deljeni;
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
+using System.Net.Sockets;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -13,8 +17,6 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 
-using Deljeni;
-
 namespace Server
 {
     /// <summary>
@@ -22,12 +24,78 @@ namespace Server
     /// </summary>
     public partial class MainWindow : Window
     {
+
+        private Socket _listener;
+        private Socket _udpSocket;
+        private CancellationTokenSource _cts;
+        private Task _serverTask;
+
         public MainWindow()
         {
             InitializeComponent();
         }
 
-        private void StartBtn_Click(object sender, RoutedEventArgs e) { }
+        private void StartBtn_Click(object sender, RoutedEventArgs e)
+        {
+            int tcpPort;
+            int udpPort;
+
+            if (!int.TryParse(PortBox.Text, out tcpPort) ||
+                !int.TryParse(UdpPortBox.Text, out udpPort))
+            {
+                MessageBox.Show("Neispravni portovi.");
+                return;
+            }
+
+            try
+            {
+                _listener = new Socket(
+                    AddressFamily.InterNetwork,
+                    SocketType.Stream,
+                    ProtocolType.Tcp);
+
+                _listener.Bind(new IPEndPoint(IPAddress.Any, tcpPort));
+                _listener.Listen(10);
+                _listener.Blocking = false;
+
+                _udpSocket = new Socket(
+                    AddressFamily.InterNetwork,
+                    SocketType.Dgram,
+                    ProtocolType.Udp);
+
+                _udpSocket.Bind(new IPEndPoint(IPAddress.Any, udpPort));
+                _udpSocket.Blocking = false;
+
+                _cts = new CancellationTokenSource();
+                _serverTask = Task.Run(() => ServerLoop(_cts.Token));
+
+                StartBtn.IsEnabled = false;
+                StopBtn.IsEnabled = true;
+                StatusText.Text = "Pokrenut";
+
+                Log("Server je pokrenut.");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Greška pri pokretanju servera: " + ex.Message);
+            }
+        }
+
         private void StopBtn_Click(object sender, RoutedEventArgs e) { }
+
+
+        private void ServerLoop(CancellationToken token) { }
+
+        private void Log(string poruka)
+        {
+            Dispatcher.Invoke(() =>
+            {
+                LogBox.AppendText(
+                    "[" + DateTime.Now.ToString("HH:mm:ss") + "] " +
+                    poruka + Environment.NewLine);
+
+                LogBox.ScrollToEnd();
+            });
+        }
     }
 }
