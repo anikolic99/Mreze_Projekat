@@ -140,7 +140,29 @@ namespace Client
             SendObject(_trenutniSto);
         }
 
-        private void OrderBtn_Click(object sender, RoutedEventArgs e) { }
+        private void OrderBtn_Click(object sender, RoutedEventArgs e)
+        {
+            double cena;
+
+            if (_trenutniSto == null)
+            {
+                MessageBox.Show("Prvo prijavite sto!");
+                return;
+            }
+
+            if (!double.TryParse(PriceBox.Text, out cena))
+            {
+                MessageBox.Show("Unesite ispravnu cenu!");
+                return;
+            }
+
+            Porudzbina porudzbina = new Porudzbina(
+                ItemBox.Text,
+                CategoryBox.Text,
+                cena);
+
+            SendObject(porudzbina);
+        }
         private void BillBtn_Click(object sender, RoutedEventArgs e) { }
 
         private void SendObject(object objekat) { }
