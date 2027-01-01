@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
+using System.Net.Http;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
@@ -27,6 +28,7 @@ namespace Server
 
         private Socket _listener;
         private Socket _udpSocket;
+        private Socket _tcpClient;
         private CancellationTokenSource _cts;
         private Task _serverTask;
 
@@ -81,7 +83,30 @@ namespace Server
             }
         }
 
-        private void StopBtn_Click(object sender, RoutedEventArgs e) { }
+        private void StopBtn_Click(object sender, RoutedEventArgs e)
+        {
+            StopServer();
+        }
+
+        private void StopServer()
+        {
+            if (_cts != null)
+                _cts.Cancel();
+
+            SafeClose(_tcpClient);
+            SafeClose(_listener);
+            SafeClose(_udpSocket);
+
+            _tcpClient = null;
+            _listener = null;
+            _udpSocket = null;
+
+            StartBtn.IsEnabled = true;
+            StopBtn.IsEnabled = false;
+            StatusText.Text = "Zaustavljen";
+
+            Log("Server je zaustavljen");
+        }
 
 
         private void ServerLoop(CancellationToken token) { }
