@@ -273,6 +273,28 @@ namespace Client
             });
         }
 
+        private void SendUdp()
+        {
+            if (_udpSocket == null || _trenutniSto == null)
+                return;
+
+            try
+            {
+                byte[] podaci = Serijalizacija.Serijalizuj(_trenutniSto);
+
+                IPAddress ip = IPAddress.Parse(HostBox.Text);
+                int port = int.Parse(UdpPortBox.Text);
+
+                EndPoint adresa = new IPEndPoint(ip, port);
+
+                _udpSocket.SendTo(podaci, adresa);
+            }
+            catch (Exception ex)
+            {
+                Log("UDP greska: " + ex.Message);
+            }
+        }
+
         private void ObradiPoruku(object objekat) { }
 
         private void Log(string poruka)
