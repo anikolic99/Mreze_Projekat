@@ -79,7 +79,48 @@ namespace Client
                 MessageBox.Show("Greska pri povezivanju: " + ex.Message);
             }
         }
-        private void DisconnectBtn_Click(object sender, RoutedEventArgs e) { }
+        private void DisconnectBtn_Click(object sender, RoutedEventArgs e)
+        {
+            Disconnect();
+        }
+
+        private void Disconnect()
+        {
+            if (_cts != null)
+                _cts.Cancel();
+
+            SafeClose(_tcpSocket);
+            SafeClose(_udpSocket);
+
+            _tcpSocket = null;
+            _udpSocket = null;
+
+            ConnectBtn.IsEnabled = true;
+            DisconnectBtn.IsEnabled = false;
+
+            StatusText.Text = "Diskonektovan";
+
+            Log("Veza je prekinuta");
+        }
+
+        private static void SafeClose(Socket socket)
+        {
+            if (socket == null)
+                return;
+
+            try { socket.Shutdown(SocketShutdown.Both); }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Greska pri gasenju komunikacije: " + ex.Message);
+            }
+
+            try { socket.Close(); }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Greska pri zatvaranju socketa: " + ex.Message);
+            }
+        }
+
         private void LoginBtn_Click(object sender, RoutedEventArgs e) { }
         private void OrderBtn_Click(object sender, RoutedEventArgs e) { }
         private void BillBtn_Click(object sender, RoutedEventArgs e) { }
