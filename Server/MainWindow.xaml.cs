@@ -375,5 +375,11 @@ namespace Server
             Log("Klijent je diskonektovan");
         }
 
+        protected override void OnClosed(EventArgs e)
+        {
+            StopServer();
+            base.OnClosed(e);
+        }
+
     }
 }
