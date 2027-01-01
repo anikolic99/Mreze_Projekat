@@ -295,7 +295,34 @@ namespace Client
             }
         }
 
-        private void ObradiPoruku(object objekat) { }
+        private void ObradiPoruku(object objekat)
+        {
+            if (objekat is string)
+            {
+                string poruka = (string)objekat;
+
+                Log(poruka);
+
+                if (poruka == "PRIJAVA_OK")
+                {
+                    _trenutniSto.Status = "Zauzet";
+                    SendUdp();
+                }
+                else if (poruka == "PORUDZBINA_OK")
+                {
+                    Log("Porudzbina je primljena");
+                }
+            }
+            else if (objekat is double)
+            {
+                double racun = (double)objekat;
+
+                Dispatcher.Invoke(() =>
+                {
+                    BillText.Text = racun.ToString("0.00");
+                });
+            }
+        }
 
         private void Log(string poruka)
         {
