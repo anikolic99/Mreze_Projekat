@@ -154,7 +154,29 @@ namespace Server
             }
         }
 
-        private void AcceptClient() { }
+        private void AcceptClient()
+        {
+            try
+            {
+                Socket client = _listener.Accept();
+                client.Blocking = false;
+
+                if (_tcpClient != null)
+                {
+                    SafeClose(client);
+                    return;
+                }
+
+                _tcpClient = client;
+
+                Log("Povezan je novi klijent: " + client.RemoteEndPoint);
+            }
+            catch (SocketException ex)
+            {
+                if (ex.SocketErrorCode != SocketError.WouldBlock)
+                    Log("Greska pri prihvatanju klijenta: " + ex.Message);
+            }
+        }
 
         private void ReceiveFromClient(Socket client) { }
 
