@@ -109,7 +109,56 @@ namespace Server
         }
 
 
-        private void ServerLoop(CancellationToken token) { }
+        private void ServerLoop(CancellationToken token)
+        {
+            while (!token.IsCancellationRequested)
+            {
+                try
+                {
+                    Socket listener = _listener;
+                    Socket udp = _udpSocket;
+                    Socket client = _tcpClient;
+
+                    if (listener == null || udp == null)
+                        break;
+
+                    List<Socket> checkRead = new List<Socket>();
+
+                    checkRead.Add(listener);
+                    checkRead.Add(udp);
+
+                    if (client != null)
+                        checkRead.Add(client);
+
+                    Socket.Select(checkRead, null, null, 1000000);
+
+                    foreach (Socket socket in checkRead)
+                    {
+                        if (token.IsCancellationRequested)
+                            break;
+
+                        if (socket == listener)
+                            AcceptClient();
+                        else if (socket == udp)
+                            ReceiveUdp();
+                        else if (socket == client)
+                            ReceiveFromClient(client);
+                    }
+                }
+                
+                catch (Exception ex)
+                {
+                    Log("Doslo je do greske: " + ex.Message);
+                    continue;
+                }
+            }
+        }
+
+        private void AcceptClient() { }
+
+        private void ReceiveFromClient(Socket client) { }
+
+        private void ReceiveUdp() { }
 
         private void Log(string poruka)
         {
