@@ -94,5 +94,11 @@
   <ItemGroup>
     <None Include="App.config" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Deljeni\Deljeni.csproj">
+      <Project>{ef609927-378a-4439-9a6e-f7d599687ea6}</Project>
+      <Name>Deljeni</Name>
+    </ProjectReference>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
