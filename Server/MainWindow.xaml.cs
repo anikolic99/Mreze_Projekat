@@ -43,7 +43,7 @@ namespace Server
             if (!int.TryParse(PortBox.Text, out tcpPort) ||
                 !int.TryParse(UdpPortBox.Text, out udpPort))
             {
-                MessageBox.Show("Neispravni portovi.");
+                MessageBox.Show("Neispravni portovi!");
                 return;
             }
 
@@ -77,7 +77,7 @@ namespace Server
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Greška pri pokretanju servera: " + ex.Message);
+                MessageBox.Show("Greska pri pokretanju servera: " + ex.Message);
             }
         }
 
@@ -97,5 +97,25 @@ namespace Server
                 LogBox.ScrollToEnd();
             });
         }
+
+
+        private static void SafeClose(Socket socket)
+        {
+            if (socket == null)
+                return;
+
+            try { socket.Shutdown(SocketShutdown.Both); }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Greska pri gasenju komunikacije: " + ex.Message);
+            }
+
+            try { socket.Close(); }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Greska pri zatvaranju socketa: " + ex.Message);
+            }
+        }
+
     }
 }
