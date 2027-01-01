@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 
 namespace Deljeni
 {
+    [Serializable]
     public class Osoblje
     {
         public string Tip { get; set; }
