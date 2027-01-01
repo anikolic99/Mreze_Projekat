@@ -266,7 +266,39 @@ namespace Server
             }
         }
 
-        private void SendObject(Socket client, object objekat) { }
+        private void SendObject(Socket client, object objekat)
+        {
+            try
+            {
+                byte[] podaci = Serijalizacija.Serijalizuj(objekat);
+
+                List<Socket> checkWrite = new List<Socket>();
+                List<Socket> checkError = new List<Socket>();
+
+                checkWrite.Add(client);
+                checkError.Add(client);
+
+                Socket.Select(null, checkWrite, checkError, 1000000);
+
+                if (checkError.Contains(client))
+                {
+                    RemoveClient(client);
+                    return;
+                }
+
+                if (checkWrite.Contains(client))
+                    client.Send(podaci);
+            }
+            catch (SocketException ex)
+            {
+                if (ex.SocketErrorCode != SocketError.WouldBlock)
+                    RemoveClient(client);
+            }
+            catch (Exception ex)
+            {
+                Log("Greska pri slanju: " + ex.Message);
+            }
+        }
 
         private void ReceiveUdp() { }
 
