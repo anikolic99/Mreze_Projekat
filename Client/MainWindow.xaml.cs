@@ -163,9 +163,51 @@ namespace Client
 
             SendObject(porudzbina);
         }
-        private void BillBtn_Click(object sender, RoutedEventArgs e) { }
+        private void BillBtn_Click(object sender, RoutedEventArgs e)
+        {
+            SendObject("RACUN");
+        }
 
-        private void SendObject(object objekat) { }
+        private void SendObject(object objekat)
+        {
+            if (_tcpSocket == null)
+                return;
+
+            try
+            {
+                byte[] podaci = Serijalizacija.Serijalizuj(objekat);
+
+                List<Socket> checkWrite = new List<Socket>();
+                List<Socket> checkError = new List<Socket>();
+
+                checkWrite.Add(_tcpSocket);
+                checkError.Add(_tcpSocket);
+
+                Socket.Select(null, checkWrite, checkError, 1000000);
+
+                if (checkError.Contains(_tcpSocket))
+                {
+                    Log("Greska na TCP uticnici!");
+                    Disconnect();
+                    return;
+                }
+
+                if (checkWrite.Contains(_tcpSocket))
+                    _tcpSocket.Send(podaci);
+            }
+            catch (SocketException ex)
+            {
+                if (ex.SocketErrorCode != SocketError.WouldBlock)
+                {
+                    Log("Greska pri slanju: " + ex.Message);
+                    Disconnect();
+                }
+            }
+            catch (Exception ex)
+            {
+                Log("Greska pri slanju: " + ex.Message);
+            }
+        }
 
         private void ReceiveLoop(CancellationToken token) { }
 
