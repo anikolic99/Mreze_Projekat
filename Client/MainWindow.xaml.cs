@@ -110,17 +110,11 @@ namespace Client
             if (socket == null)
                 return;
 
-            try { socket.Shutdown(SocketShutdown.Both); }
-            catch (Exception ex)
+            try
             {
-                MessageBox.Show("Greska pri gasenju komunikacije: " + ex.Message);
+                socket.Close();
             }
-
-            try { socket.Close(); }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Greska pri zatvaranju socketa: " + ex.Message);
-            }
+            catch { }
         }
 
         private void LoginBtn_Click(object sender, RoutedEventArgs e)

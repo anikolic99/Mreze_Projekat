@@ -83,7 +83,7 @@ namespace Server
                 StopBtn.IsEnabled = true;
                 StatusText.Text = "Pokrenut";
 
-                Log("Server je pokrenut.");
+                Log("Server je pokrenut");
             }
             catch (Exception ex)
             {
@@ -248,7 +248,7 @@ namespace Server
 
                 SendObject(client, "PORUDZBINA_OK");
 
-                Log("Primljena porudžbina: " + porudzbina.NazivArtikla);
+                Log("Primljena porudzbina: " + porudzbina.NazivArtikla);
             }
             else if (objekat is string && (string)objekat == "RACUN")
             {
@@ -262,7 +262,7 @@ namespace Server
 
                 SendObject(client, racun);
 
-                Log("Poslat račun: " + racun);
+                Log("Poslat racun: " + racun);
             }
         }
 
@@ -352,17 +352,11 @@ namespace Server
             if (socket == null)
                 return;
 
-            try { socket.Shutdown(SocketShutdown.Both); }
-            catch (Exception ex)
+            try
             {
-                MessageBox.Show("Greska pri gasenju komunikacije: " + ex.Message);
+                socket.Close();
             }
-
-            try { socket.Close(); }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Greska pri zatvaranju socketa: " + ex.Message);
-            }
+            catch { }
         }
 
         private void RemoveClient(Socket client)
@@ -372,7 +366,7 @@ namespace Server
 
             SafeClose(client);
 
-            Log("Klijent je diskonektovan");
+            Log("Klijent se diskonektovao");
         }
 
         protected override void OnClosed(EventArgs e)
