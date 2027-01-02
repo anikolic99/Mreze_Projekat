@@ -284,8 +284,16 @@ namespace Client
             {
                 byte[] podaci = Serijalizacija.Serijalizuj(_trenutniSto);
 
-                IPAddress ip = IPAddress.Parse(HostBox.Text);
-                int port = int.Parse(UdpPortBox.Text);
+                string host = "";
+                int port = 0;
+
+                Dispatcher.Invoke(() =>
+                {
+                    host = HostBox.Text;
+                    port = int.Parse(UdpPortBox.Text);
+                });
+
+                IPAddress ip = IPAddress.Parse(host);
 
                 EndPoint adresa = new IPEndPoint(ip, port);
 
