@@ -261,6 +261,12 @@ namespace Client
                         break;
                     }
                 }
+
+                catch (ObjectDisposedException)
+                {
+                    break;
+                }
+
                 catch (Exception ex)
                 {
                     Log("Greska pri prijemu: " + ex.Message);
